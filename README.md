@@ -15,7 +15,7 @@ npm install dialog-lite
 
 ## Quick start
 
-Add the trigger and dialog markup. Use `hidden` for the initial state: the controller toggles that attribute, so `style="display:none"` would keep the dialog hidden when opened.
+Add the trigger and dialog markup. Hide the dialog initially with `hidden`, not `style="display:none"`: the controller toggles the `hidden` attribute but does not remove inline display styles.
 
 ```html
 <main id="main-content">
@@ -54,13 +54,13 @@ button?.addEventListener('click', () => {
 });
 ```
 
-The button opens the dialog. The close button, backdrop, and Escape key close it. Call `dialog.destroy()` when removing the dialog.
+The trigger opens the dialog. You can close it with the close button, by clicking the backdrop, or by pressing Escape. Call `dialog.destroy()` when removing the dialog.
 
 ## API
 
 - `new DialogLite(options?)` and `createDialogLite(options?)` create a controller without initializing it.
 - `initDialogLite(options?)` injects CSS by default, calls `init()`, and returns a controller.
-- `injectDialogLiteCss(options?)` inserts or updates a style element in a document or shadow root. Its options are `target` (default `document`), `cssText` (default packaged CSS), and `id` (default `'dialog-lite-styles'`). It returns the style element.
+- `injectDialogLiteCss(options?)` inserts or updates a style element in a document or shadow root and returns it. Its options are `target` (default `document`), `cssText` (default packaged CSS), and `id` (default `'dialog-lite-styles'`).
 - `dialogLiteCssText` is the packaged minified CSS string.
 
 ### Options
@@ -69,17 +69,17 @@ These options apply to the constructor and both controller factories:
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `closingButton` | `boolean` | `false` | Close on a matching close button's click. |
-| `closingBackdrop` | `boolean` | `false` | Close on a matching backdrop's click. |
+| `closingButton` | `boolean` | `false` | Close the dialog when the matching close button is clicked. |
+| `closingBackdrop` | `boolean` | `false` | Close the dialog when the matching backdrop is clicked. |
 | `dialog` | `HTMLElement \| string` | `'.dialog-lite'` | Dialog root element or selector. |
-| `mainContent` | `HTMLElement \| string \| null` | `'#main-content'` | Element to set `aria-hidden` on while the dialog is open. See the note below about `null`. |
+| `mainContent` | `HTMLElement \| string \| null` | `'#main-content'` | Element on which to set `aria-hidden` while the dialog is open. See below for how `null` is handled. |
 | `closeButtonSelector` | `string` | `'.dialog-lite-close-button'` | Close button selector inside the dialog. |
 | `backdropSelector` | `string` | `'.dialog-lite__backdrop'` | Backdrop selector inside the dialog. |
 | `debounceMs` | `number` | `500` | Minimum interval between accepted `open()` and `close()` calls. |
-| `hideDelayMs` | `number` | `500` | Delay before applying `hidden` on close. Match it to your CSS transitions. |
-| `focusOnOpenSelector` | `string` | `'[tabindex="0"]'` | Element inside the dialog to focus on open. The root receives focus if no match is found. |
-| `lockScroll` | `boolean` | `true` | Lock page scroll while open. |
-| `trapFocus` | `boolean` | `true` | Cycle Tab focus inside the dialog. |
+| `hideDelayMs` | `number` | `500` | Delay before setting `hidden` when the dialog closes. Match it to your CSS transitions. |
+| `focusOnOpenSelector` | `string` | `'[tabindex="0"]'` | Selector for the element inside the dialog to focus when it opens. If no element matches, the dialog root receives focus. |
+| `lockScroll` | `boolean` | `true` | Lock page scrolling while the dialog is open. |
+| `trapFocus` | `boolean` | `true` | Keep Tab navigation cycling within the dialog. |
 | `closeOnEscape` | `boolean` | `true` | Close an open dialog with Escape. |
 | `role` | `string` | `'dialog'` | Role applied during `init()`. |
 | `ariaModal` | `boolean` | `true` | Apply `aria-modal="true"` during `init()`. |
@@ -87,25 +87,25 @@ These options apply to the constructor and both controller factories:
 | `onOpen` | `(detail: DialogLiteOpenDetail) => void` | `undefined` | Callback after an accepted `open()`. |
 | `onClose` | `(detail: DialogLiteCloseDetail) => void` | `undefined` | Callback after an accepted `close()`. |
 
-In the current implementation, `mainContent: null` falls back to `'#main-content'`, just like an omitted value. It does not disable background `aria-hidden` handling. If the selector matches no element, no background element is updated.
+The current implementation treats `mainContent: null` the same as omitting the option: it falls back to `'#main-content'` rather than disabling background `aria-hidden` handling. If the selector matches no element, no background element is updated.
 
 `initDialogLite()` also accepts:
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `injectCss` | `boolean` | `true` | Inject packaged CSS during initialization. Set `false` when importing the stylesheet yourself. |
-| `cssText` | `string` | `undefined` | CSS text for injection; omission uses packaged CSS. |
-| `cssTarget` | `Document \| ShadowRoot` | `undefined` | Injection target; omission uses `document`. |
+| `injectCss` | `boolean` | `true` | Inject the packaged CSS during initialization. Set this to `false` if you import the stylesheet yourself. |
+| `cssText` | `string` | `undefined` | CSS to inject. Uses the packaged CSS if omitted. |
+| `cssTarget` | `Document \| ShadowRoot` | `undefined` | Where to inject the CSS. Uses `document` if omitted. |
 
 ### Methods
 
 - `init()` resolves the elements and attaches listeners. It throws if the dialog root cannot be found. It also sets the root's role, modal attribute, and a fallback `tabindex` where applicable.
-- `open({ stylingClass = '' } = {})` removes `hidden`, applies the open classes and ARIA state, locks scroll when enabled, and moves focus inside. `stylingClass` adds one class token for this opening.
+- `open({ stylingClass = '' } = {})` removes `hidden`, applies the open classes and ARIA state, locks scroll when enabled, and moves focus inside. Pass a single class name as `stylingClass` to add it for this opening.
 - `close()` applies the closed classes and ARIA state, restores focus to the previously focused element if it is still connected, and unlocks scroll. It sets `hidden` and removes the extra styling class after `hideDelayMs`.
 - `isOpened()` returns the controller's current open state.
 - `destroy()` removes listeners, clears timers, and unlocks scroll. It does not close the dialog or reset its open state.
 
-`open()` and `close()` initialize the controller if needed and ignore calls inside the `debounceMs` window.
+`open()` and `close()` initialize the controller if needed and ignore calls within the `debounceMs` window.
 
 ### Events
 
@@ -114,11 +114,11 @@ Events are dispatched on the dialog element. They do not bubble. The matching ca
 | Event | When | Payload (`event.detail`) |
 | --- | --- | --- |
 | `dialog-lite:open` | After the open state and focus are updated. | `{ stylingClass: string }` |
-| `dialog-lite:close` | After the close state is applied, before the delayed `hidden` update. | `{}` |
+| `dialog-lite:close` | After the dialog enters the closed state, but before `hidden` is set. | `{}` |
 
 ## Vue 3
 
-`dialog-lite/vue` exports a composable for custom markup and a component that renders the default wrapper. Vue is an optional peer dependency; the main entry does not require it.
+`dialog-lite/vue` exports a composable for custom markup and a component that renders the default wrapper. Vue is an optional peer dependency and is not required by the main entry point.
 
 ### Custom markup
 
@@ -156,9 +156,9 @@ const { isOpen, open, close } = useDialogLite(dialogRef, {
 </template>
 ```
 
-`useDialogLite(dialogRef, options?)` accepts an element ref or a function returning an element. It initializes on mount, keeps `isOpen` in sync through callbacks, and destroys the controller when the component scope is disposed.
+`useDialogLite(dialogRef, options?)` accepts an element ref or a function returning an element. It initializes the controller on mount, keeps `isOpen` in sync through callbacks, and destroys the controller when the component scope is disposed.
 
-It returns `dialog`, `isOpen`, `init`, `open`, `close`, and `destroy`. Its options follow the core options, except that the element source supplies `dialog`.
+It returns `dialog`, `isOpen`, `init`, `open`, `close`, and `destroy`. It accepts the core options except `dialog`, which comes from the element source.
 
 ### Default wrapper
 
@@ -183,9 +183,9 @@ const isOpen = ref(false);
 
 `DialogLiteRoot` controls the core instance through `v-model` and emits `update:modelValue`, `open`, and `close`.
 
-Its props are `modelValue`, `stylingClass`, `closeOnBackdrop`, `closeOnButton`, `mainContent`, `debounceMs`, `hideDelayMs`, `focusOnOpenSelector`, `lockScroll`, `trapFocus`, `closeOnEscape`, `role`, and `ariaModal`. `modelValue` defaults to `false`, `stylingClass` to `''`, and the two close-on-click props to `false`. Other defaults follow the core options, except `mainContent`, whose Vue prop defaults to `null` and is subject to the fallback described above.
+Its props are `modelValue`, `stylingClass`, `closeOnBackdrop`, `closeOnButton`, `mainContent`, `debounceMs`, `hideDelayMs`, `focusOnOpenSelector`, `lockScroll`, `trapFocus`, `closeOnEscape`, `role`, and `ariaModal`. `modelValue` defaults to `false`, `stylingClass` to `''`, and the two close-on-click props to `false`. Other defaults follow the core options, except `mainContent`, which defaults to `null` in Vue and follows the fallback behavior described above.
 
-For Nuxt or another SSR setup, import is safe but initialization is client-only. Use mounted/client-rendered code and wrap rendered dialogs in `<ClientOnly>` when the page is server-rendered.
+In Nuxt or another SSR setup, you can import the package on the server, but initialization must happen on the client. Initialize it after mount or in client-rendered code, and wrap rendered dialogs in `<ClientOnly>` if the page is server-rendered.
 
 ## Styling
 
@@ -195,7 +195,7 @@ Import `dialog-lite/dialog-lite.css` once, as in the examples, or let `initDialo
 @import "dialog-lite/dialog-lite.css";
 ```
 
-For Shadow DOM, use `injectDialogLiteCss({ target: shadowRoot })` with your shadow root, or use `dialogLiteCssText` in your own style setup.
+For Shadow DOM, inject the CSS with `injectDialogLiteCss({ target: shadowRoot })` or use `dialogLiteCssText` in your own style setup.
 
 The default CSS uses `.dialog-lite`, `.dialog-lite--in`, `.dialog-lite--out`, `.dialog-lite__backdrop`, `.dialog-lite__container`, `.dialog-lite__container-inner`, and `.dialog-lite-close-button`.
 
@@ -209,4 +209,4 @@ Override these CSS variables to change backdrop colors and stacking:
 
 ## License
 
-MIT
+[MIT](./LICENSE)
