@@ -1,9 +1,9 @@
 {
   "name": "dialog-lite",
-  "version": "3.0.3",
-  "description": "DialogLite is designed to control a dialog box (modal window) on a web page, providing the functionality to open, close and apply custom styles through a simple interface.",
+  "version": "3.0.4",
+  "description": "Lightweight modal dialog controller with focus management, scroll locking, and Vue integration.",
   "type": "module",
-  "author": "Maxim <m@nilmuse.com>",
+  "author": "Max Gordeev <m@nilmuse.com>",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -100,18 +100,14 @@
     "vue": "3.5.35"
   },
   "keywords": [
-    "dialog-lite",
-    "dialog",
     "modal",
-    "component",
-    "ui",
-    "overlay",
-    "popup",
-    "a11y",
-    "keyboard",
+    "dialog",
+    "modal-dialog",
+    "focus-trap",
+    "scroll-lock",
     "accessibility",
-    "dom",
-    "javascript",
-    "typescript"
+    "overlay",
+    "vanilla-js",
+    "vue"
   ]
 }
