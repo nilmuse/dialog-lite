@@ -1,9 +1,9 @@
 {
   "name": "dialog-lite",
-  "version": "3.0.4",
+  "version": "3.0.5",
   "description": "Lightweight modal dialog controller with focus management, scroll locking, and Vue integration.",
   "type": "module",
-  "author": "Max Gordeev <m@nilmuse.com>",
+  "author": "Max Efremov <m@nilmuse.com>",
   "license": "MIT",
   "repository": {
     "type": "git",
